@@ -11,97 +11,98 @@ Kyshawn George,WAS,23.0
 Nikola Jokić,DEN,27.6
 Jaden McDaniels,MIN,20.8
 Devin Booker,PHO,29.0
+Jayson Tatum,BOS,32.6
 Luka Dončić,LAL,40.1
 Franz Wagner,ORL,31.4
 Kevin Durant,HOU,23.8
 Shai Gilgeous-Alexander,OKC,36.5
+Dyson Daniels,ATL,13.5
 Jabari Smith Jr.,HOU,17.9
 Jeremiah Fears,NOP,25.5
 Darryn Peterson,UTA,24.3
 Donovan Mitchell,CLE,30.3
+Stephon Castle,SAS,24.6
 Ace Bailey,UTA,20.5
 Julius Randle,BRK,28.0
 Bam Adebayo,MIA,21.5
 Jonathan Kuminga,MIN,19.4
-Jayson Tatum,BOS,32.7
+Nickeil Alexander-Walker,ATL,26.1
 Jamal Murray,DEN,26.8
 Saddiq Bey,NOP,20.5
+Victor Wembanyama,SAS,36.8
 Amen Thompson,HOU,19.6
 Cooper Flagg,DAL,30.1
-Dyson Daniels,ATL,13.3
+Onyeka Okongwu,ATL,17.6
 Toumani Camara,POR,15.9
-Stephon Castle,SAS,24.7
+Devin Vassell,SAS,16.0
 Darius Garland,LAC,27.6
 James Harden,CLE,23.8
 Michael Porter Jr.,BRK,23.8
 Alperen Şengün,HOU,26.6
 Yaxel Lendeborg,GSW,26.5
+Cedric Coward,MEM,22.5
 Pascal Siakam,IND,28.0
 Tyler Herro,MIL,27.7
 Walker Kessler,LAL,15.5
+Julian Champagnie,SAS,14.8
 Zion Williamson,NOP,24.4
 Anthony Davis,WAS,29.1
-Nickeil Alexander-Walker,ATL,26.1
 Daniss Jenkins,DET,20.2
+Derrick White,BOS,19.3
 Desmond Bane,ORL,22.4
-Victor Wembanyama,SAS,36.6
 Karl-Anthony Towns,NYK,26.4
+Jalen Johnson,ATL,26.0
 De'Andre Hunter,SAC,18.0
 Ja'Kobe Walter,TOR,15.7
 Deni Avdija,POR,29.3
-Onyeka Okongwu,ATL,17.4
 Naz Reid,CHO,27.4
+Payton Pritchard,BOS,21.2
 Domantas Sabonis,SAC,18.6
 Wendell Carter Jr.,ORL,14.9
-Devin Vassell,SAS,15.9
 Christian Braun,DEN,15.6
-Cedric Coward,MEM,22.3
-Julian Champagnie,SAS,14.8
-Derrick White,BOS,19.3
 Brandin Podziemski,GSW,19.7
 AJ Dybantsa,WAS,24.4
+Jaylen Wells,MEM,14.8
+De'Aaron Fox,SAS,19.1
 Mikal Bridges,NYK,16.4
 Rudy Gobert,MIN,13.6
 Dillon Brooks,PHO,23.2
 Giannis Antetokounmpo,MIA,32.9
-Jalen Johnson,ATL,26.2
 Jared McCain,OKC,22.2
-Payton Pritchard,BOS,20.8
 Landry Shamet,NYK,14.4
 Miles Bridges,PHO,19.4
 Ausar Thompson,DET,17.4
-Jaylen Wells,MEM,14.4
 Donovan Clingan,POR,16.1
 Matas Buzelis,CHI,22.4
-De'Aaron Fox,SAS,19.3
 Jrue Holiday,POR,20.5
 Andrew Nembhard,IND,20.7
 Immanuel Quickley,TOR,22.5
 Ajay Mitchell,OKC,24.6
 P.J. Washington,DAL,19.0
 OG Anunoby,NYK,20.5
+Cam Spencer,MEM,19.1
 Austin Reaves,LAL,26.0
+Paul George,BOS,27.1
 Isaiah Hartenstein,OKC,14.2
 Kyle Kuzma,MIL,20.4
 Jaime Jaquez Jr.,MIL,21.9
-Brandon Miller,CHO,31.3
 Dylan Harper,SAS,24.2
+Brandon Miller,CHO,31.3
+Aaron Wiggins,ATL,21.8
 Quentin Grimes,LAL,16.8
 Derrick Jones Jr.,LAC,14.8
 LeBron James,PHI,22.9
 Sidy Cissoko,POR,12.6
+Keldon Johnson,SAS,16.3
 Aaron Gordon,DEN,16.8
 Scoot Henderson,POR,22.3
 Kentavious Caldwell-Pope,PHI,10.1
-Cam Spencer,MEM,19.1
-Paul George,BOS,27.3
 Alex Sarr,WAS,15.8
 Jalen Green,2TM,23.8
 Kevin Huerter,DET,17.6
 Josh Giddey,CHI,19.9
 Rui Hachimura,LAC,20.5
 Josh Hart,NYK,13.8
-Keldon Johnson,SAS,16.1
 John Collins,DET,19.0
 Jarrett Allen,CLE,16.8
 Aaron Nesmith,IND,18.8
@@ -111,10 +112,9 @@ Ryan Rollins,MIL,22.8
 Scottie Barnes,TOR,34.2
 Fred VanVleet,HOU,18.3
 Kyrie Irving,DAL,26.8
-Aaron Wiggins,ATL,21.8
 Brayden Burries,MIL,21.3
 Collin Gillespie,PHO,18.5
-Ty Jerome,MEM,31.8
+Ty Jerome,MEM,31.7
 Matisse Thybulle,LAL,12.2
 Herbert Jones,NOP,14.4
 Andrew Wiggins,MIA,14.8
@@ -123,6 +123,7 @@ Kris Dunn,LAC,13.2
 Day'Ron Sharpe,BRK,15.9
 Joel Embiid,PHI,29.2
 Tari Eason,HOU,18.9
+Neemias Queta,BOS,18.2
 Bilal Coulibaly,WAS,12.0
 LaMelo Ball,MIN,28.8
 Anthony Black,ORL,22.1
@@ -146,13 +147,13 @@ Cameron Johnson,DEN,18.7
 Klay Thompson,MIA,22.2
 Jamal Shead,TOR,17.9
 Jakob Poeltl,TOR,15.5
-Neemias Queta,BOS,18.5
 De'Anthony Melton,GSW,19.7
 Daniel Gafford,DAL,14.8
 Kel'el Ware,MIL,20.7
 Kenrich Williams,OKC,14.9
 Myles Turner,MIL,15.4
 Sandro Mamukelashvili,LAL,17.3
+Sam Hauser,BOS,13.4
 Cameron Boozer,MEM,24.8
 Trey Murphy III,NOP,19.8
 Noah Clowney,BRK,15.5
@@ -160,7 +161,6 @@ Draymond Green,GSW,11.1
 Trey Lyles,MIN,13.4
 Brice Sensabaugh,UTA,23.4
 Jalen Smith,CHI,19.7
-Sam Hauser,BOS,13.3
 RJ Barrett,TOR,26.5
 Jaxson Hayes,UTA,14.6
 Oso Ighodaro,PHO,12.7
@@ -170,21 +170,21 @@ Keaton Wagler,LAC,24.6
 Ziaire Williams,LAL,13.5
 Tre Jones,CHI,23.6
 Ivica Zubac,IND,18.5
+Baylor Scheierman,BOS,14.2
 Duncan Robinson,DET,20.1
 Collin Murray-Boyles,TOR,19.2
 Bennett Stirtz,OKC,15.4
 Mikel Brown Jr.,BRK,24.4
 Tyrese Proctor,CLE,16.3
 Quenton Jackson,IND,18.2
+Kingston Flemings,ATL,15.7
 Jamison Battle,TOR,16.0
 Precious Achiuwa,SAC,17.8
 Naji Marshall,DAL,20.7
 Meleek Thomas,CLE,21.2
 Allen Graves,TOR,13.4
 Joan Beringer,MIN,11.2
-Baylor Scheierman,BOS,14.5
 Khaman Maluach,PHO,15.8
-Kingston Flemings,ATL,15.9
 Bobby Portis,MIA,18.8
 DeMar DeRozan,DEN,21.3
 Keon Ellis,BRK,11.3
@@ -213,9 +213,11 @@ Will Richard,GSW,13.6
 Evan Mobley,CLE,19.3
 Emanuel Sharp,SAC,14.0
 Norman Powell,CHI,28.1
+Zach Edey,MEM,16.7
 Marcus Smart,HOU,16.4
 Morez Johnson Jr.,DAL,18.2
 Jalen Suggs,ORL,19.4
+Kris Murray,MEM,10.7
 Jordan Goodwin,PHO,16.9
 CJ McCollum,ATL,23.5
 Gui Santos,GSW,17.6
@@ -223,46 +225,44 @@ Alex Caruso,OKC,16.2
 Egor Dëmin,BRK,23.8
 Walter Clayton,DAL,18.5
 Luke Kennard,PHO,15.7
+Taylor Hendricks,MEM,18.1
 Luke Kornet,SAS,9.6
-Zach Edey,MEM,16.6
 Trevon Brazile,DEN,12.3
+Isaiah Stewart,MEM,21.5
 Isaiah Jackson,LAC,18.6
 A.J. Green,MIL,14.4
 Ryan Kalkbrenner,CHO,9.5
 Royce O'Neale,CHO,11.5
 Miles McBride,NYK,15.5
-Kris Murray,MEM,10.8
 Charles Bassey,GSW,20.6
 Jarace Walker,IND,18.3
 Jaylon Tyson,CLE,16.4
 Coby White,CHO,32.9
-Isaiah Stewart,MEM,21.5
-Taylor Hendricks,MEM,18.1
 Jerami Grant,MEM,18.8
+Hugo González,BOS,13.7
 Ryan Dunn,PHO,11.7
 Max Christie,DAL,16.3
 Caleb Martin,DAL,11.0
 Mo Bamba,UTA,13.6
-Hugo González,BOS,13.5
+Mitchell Robinson,BOS,11.6
+Jordan Walsh,BOS,14.0
+Carter Bryant,SAS,13.3
 Karlo Matković,NOP,14.8
 Kasparas Jakučionis,MIL,21.2
 Christian Anderson Jr.,CHO,19.5
+Javon Small,MEM,20.2
 Leaky Black,SAC,10.0
-Jordan Walsh,BOS,14.2
 Nolan Traoré,BRK,23.2
 Al Horford,GSW,13.8
 Jabari Walker,PHI,17.1
 Caleb Wilson,CHI,28.0
 Ron Holland,DET,18.9
-Mitchell Robinson,BOS,11.5
-Javon Small,MEM,20.0
+Harrison Barnes,SAS,14.4
 Micah Peavy,OKC,10.9
-Carter Bryant,SAS,13.9
 Goga Bitadze,ORL,11.4
 Malik Monk,SAC,24.3
 Patrick Williams,CHI,15.5
 Stephen Curry,GSW,34.1
-Harrison Barnes,SAS,14.4
 Bub Carrington,WAS,11.9
 Isaiah Joe,DET,23.1
 Moritz Wagner,BRK,19.2
@@ -294,17 +294,17 @@ Nique Clifford,2TM,14.4
 Jamal Cain,ORL,16.0
 Brandon Williams,GSW,30.8
 Tyler Kolek,NYK,14.9
+Zuby Ejiofor,ATL,14.1
 Ousmane Dieng,MIL,14.4
 Braden Smith,IND,15.1
 Nikola Vučević,ORL,16.5
+Corey Kispert,ATL,21.0
 Jevon Carter,ORL,14.6
 Khris Middleton,WAS,12.3
-Zuby Ejiofor,ATL,14.3
+Olivier-Maxence Prosper,MEM,18.9
 Ja Morant,POR,26.9
 Dylan Cardwell,SAC,12.0
-Olivier-Maxence Prosper,MEM,18.4
 Trendon Watford,NOP,12.3
-Corey Kispert,ATL,21.7
 Jordan Hawkins,CHI,18.9
 Jarred Vanderbilt,LAL,6.5
 Spencer Jones,DEN,8.9
@@ -315,6 +315,7 @@ Will Riley,WAS,16.3
 Brandon Ingram,LAC,30.6
 Kyle Filipowski,UTA,22.3
 Santi Aldama,DAL,18.3
+Jordan McLaughlin,SAS,12.4
 Tim Hardaway Jr.,MIA,18.0
 GG Jackson II,MEM,21.6
 Tyus Jones,DEN,13.1
@@ -322,19 +323,18 @@ Marcus Sasser,DAL,15.5
 Nikola Jović,MIA,15.2
 Josh Dix,OKC,10.5
 Bryce McGowens,NOP,15.8
-Jordan McLaughlin,SAS,12.4
 Tyrese Haliburton,IND,26.9
 Myron Gardner,MIA,14.3
 Grant Williams,CHO,16.1
 Craig Porter Jr.,CLE,10.2
 Daeqwon Plowden,SAC,12.5
+Quinten Post,MEM,17.4
 Jaylen Clark,MIN,14.2
-Quinten Post,MEM,17.6
 Zach Collins,CHI,16.1
 LJ Cryer,GSW,23.0
+Jahmai Mashack,MEM,7.0
 Jaylin Williams,OKC,12.4
 Mohamed Diawara,NYK,13.8
-Jahmai Mashack,MEM,7.2
 T.J. McConnell,IND,25.2
 Baba Miller,LAC,18.0
 Jock Landale,ATL,20.3
@@ -362,10 +362,12 @@ Steven Adams,HOU,13.4
 Ron Harper Jr.,BOS,16.6
 Pacôme Dadiet,NYK,17.3
 Jaren Jackson Jr.,UTA,26.8
+Tarris Reed Jr.,SAS,14.8
 Chaz Lanier,DET,13.5
 Jusuf Nurkić,UTA,17.4
 Jaron Pierre Jr.,NOP,22.6
 Ryan Nembhard,DEN,21.3
+Scotty Pippen Jr.,MEM,22.0
 DeAndre Jordan,NOP,8.9
 Jaylin Sellers,CHI,19.8
 Chris Youngblood,POR,18.8
@@ -373,10 +375,9 @@ Jalen Williams,OKC,21.1
 Kobe Brown,IND,14.0
 Hannes Steinbach,CHO,14.6
 Yang Hansen,POR,16.5
-Tarris Reed Jr.,SAS,14.3
 Julian Strawther,DEN,23.1
 Chet Holmgren,OKC,17.6
-Mike Conley,BOS,14.7
+Mike Conley,BOS,14.8
 Oscar Tshiebwe,HOU,14.2
 Alex Karaban,SAC,8.8
 Norchad Omier,CLE,8.8
@@ -384,10 +385,9 @@ Tony Bradley,UTA,10.9
 Brooks Barnhizer,OKC,13.0
 Kyle Anderson,TOR,13.8
 Justin Edwards,PHI,18.6
-Chris Cenac Jr.,BOS,18.3
+Chris Cenac Jr.,BOS,18.4
 Josh Minott,BRK,21.4
 Liam McNeeley,CHO,21.2
-Scotty Pippen Jr.,MEM,21.4
 Zyon Pullin,MIN,16.1
 Justin Champagnie,WAS,12.7
 Isaiah Crawford,HOU,13.6
@@ -420,7 +420,7 @@ Cameron Carr,LAL,20.2
 Koa Peat,PHO,22.6
 Sergio de Larrea,DAL,20.2
 Jae'Sean Tate,HOU,14.5
-RayJ Dennis,ATL,24.3
+RayJ Dennis,ATL,24.4
 Moussa Cissé,DAL,11.3
 Cam Christie,LAC,21.0
 Rasheer Fleming,PHO,18.7
@@ -451,15 +451,15 @@ John Tonje,POR,26.3
 Cam Whitmore,DEN,27.4
 Carson Cooper,2TM,12.0
 Taurean Prince,DET,13.7
+David Jones García,SAS,28.0
 Karim López,MEM,15.9
-David Jones García,SAS,25.1
 Ebuka Okorie,DET,33.6
 Pat Spencer,PHO,21.5
 Nick Richards,MIA,17.6
 Bronny James,LAL,17.3
 Zeke Nnaji,DEN,22.2
 Tyler Nickel,NYK,16.3
-Devin Carter,BOS,16.0
+Devin Carter,BOS,16.1
 DaRon Holmes,DEN,17.5
 Isaac Jones,DET,11.7
 Colin Castleton,ORL,26.5
