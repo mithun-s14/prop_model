@@ -274,3 +274,29 @@ def test_ensemble_clamps_negative_model_predictions_to_zero():
     ens, conf, preds = m.ensemble_prediction(X, {'xgboost': Stub(-0.6), 'random_forest': Stub(1.2)}, ['a'], 'Assists')
     assert preds == {'xgboost': 0.0, 'random_forest': 1.2}
     assert abs(ens - 0.6) < 1e-9 and 60 <= conf <= 99
+
+
+def test_rebound_targets_compare_opponent_with_position_average():
+    """Defense tables are per position (teams allow centers ~14.7 reb). Dividing by a fixed 8.0
+    trained every center's rebounds ~1.8x high; an average opponent must leave the average unchanged."""
+    feats = {'pts_roll_avg': 21.3, 'reb_roll_avg': 8.8, 'ast_roll_avg': 9.5, 'min_roll_avg': 33.8}
+    center_avg = {'opp_pts_allowed': 20.5, 'opp_reb_allowed': 14.7, 'opp_ast_allowed': 4.2, 'opp_fd_allowed': 20.5,
+                  'lg_pts_allowed': 20.5, 'lg_reb_allowed': 14.7, 'lg_ast_allowed': 4.2}
+    m = NBAProjectionModel()
+    np.random.seed(0)
+    with patch('model.calculate_usage_rate', return_value=25.0):
+        _, targets = m.create_synthetic_training_data(feats, {'is_home': 1}, center_avg, 'Nikola Jokic')
+    # noise on features/targets is +-20%, home boost 1.05: mean stays near 8.8 * 1.05, nowhere near 8.8 * 14.7/8
+    assert 8.0 < np.mean(targets['Rebounds']) < 10.5
+    assert 8.5 < np.mean(targets["Assists"]) < 11.5      # same for assists (avg 9.5, center baseline 4.2)
+
+
+@patch('model.get_cached_defense_data')
+def test_defense_stats_include_position_league_average(mock_data):
+    mock_data.return_value = {'C': pd.DataFrame({'Team': ['POR', 'DEN', 'LAL'], 'PTS': ['22.9 ', '18.0', 'bad'],
+                                                 'REB': ['15.7', '13.7', '14.6'], 'AST': ['4.3', '4.1', '4.2']})}
+    from model import get_opponent_defense_stats
+    d = get_opponent_defense_stats('POR', 'C')
+    assert d['opp_reb_allowed'] == 15.7
+    assert abs(d['lg_reb_allowed'] - 14.666) < 0.01
+    assert abs(d['lg_pts_allowed'] - 20.45) < 0.01      # malformed row skipped, lookup not abandoned

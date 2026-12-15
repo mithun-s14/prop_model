@@ -98,9 +98,11 @@ class NBAProjectionModel:
             base_ast = sample_features['ast_5g_avg'] * np.random.uniform(0.9, 1.1) * usage_factor
             
             # Adjust for opponent defense
-            opp_factor_pts = sample_features['opp_pts_allowed'] / 25.0
-            opp_factor_reb = sample_features['opp_reb_allowed'] / 8.0
-            opp_factor_ast = sample_features['opp_ast_allowed'] / 6.0
+            # Compare the opponent with the league average *for this position*: the defense tables
+            # are per position (teams allow C ~14.7 reb, PG ~5.7), so a fixed 8.0 inflated every center ~1.8x.
+            opp_factor_pts = sample_features['opp_pts_allowed'] / defense_stats.get('lg_pts_allowed', 25.0)
+            opp_factor_reb = sample_features['opp_reb_allowed'] / defense_stats.get('lg_reb_allowed', 8.0)
+            opp_factor_ast = sample_features['opp_ast_allowed'] / defense_stats.get('lg_ast_allowed', 6.0)
             
             # Adjust for game context
             home_boost = 1.05 if sample_features['is_home'] else 0.98
@@ -785,11 +787,18 @@ def get_opponent_defense_stats(opponent_team, player_position):
     
     # Extract the defensive stats
     try:
+        first_num = lambda v: float(str(v).split()[0])
+        # A malformed row shouldn't throw away the whole lookup: coerce, then average what parses
+        league_avg = lambda col: float(pd.to_numeric(position_data[col].astype(str).str.split().str[0], errors='coerce').mean())
         defense_stats = {
-            'opp_pts_allowed': float(str(team_row.get('PTS', 0)).split()[0]),
-            'opp_reb_allowed': float(str(team_row.get('REB', 0)).split()[0]),
-            'opp_ast_allowed': float(str(team_row.get('AST', 0)).split()[0]),
-            'opp_fd_allowed': float(str(team_row.get('PTS', 0)).split()[0])  # Using PTS as proxy
+            'opp_pts_allowed': first_num(team_row.get('PTS', 0)),
+            'opp_reb_allowed': first_num(team_row.get('REB', 0)),
+            'opp_ast_allowed': first_num(team_row.get('AST', 0)),
+            'opp_fd_allowed': first_num(team_row.get('PTS', 0)),  # Using PTS as proxy
+            # What every team allows this position on average: the baseline the opponent is compared with
+            'lg_pts_allowed': league_avg('PTS'),
+            'lg_reb_allowed': league_avg('REB'),
+            'lg_ast_allowed': league_avg('AST'),
         }
         print(f"Defense stats for {opponent_team} vs {player_position}: {defense_stats}")
         return defense_stats
@@ -830,6 +839,9 @@ def get_default_defense_stats():
         'opp_reb_allowed': 8.0,
         'opp_ast_allowed': 6.0,
         'opp_fd_allowed': 45.0,
+        'lg_pts_allowed': 25.0,
+        'lg_reb_allowed': 8.0,
+        'lg_ast_allowed': 6.0,
     }
 
 class NoGameError(Exception):
