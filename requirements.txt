@@ -10,6 +10,9 @@ requests
 beautifulsoup4
 lightgbm==4.2.0
 scrapling[fetchers]
+# camoufox>=0.5 pulls cursory, which needs numpy>=2.3.3 (conflicts with numpy pin).
+camoufox==0.4.11
+playwright<1.65
 # for scrapling
 msgspec
 patchright
