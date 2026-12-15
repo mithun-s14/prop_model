@@ -252,6 +252,7 @@ def get_player_info(player_name):
             row = exact_match.iloc[0]
             return {
                 'id': str(row['player_id']),
+                'name': row['player_name'],
                 'team': row['team_abbreviation'],
                 'team_name': row['team_name'],
                 'position': row['position']
@@ -264,6 +265,7 @@ def get_player_info(player_name):
             print(f"Found partial match: {row['player_name']}")
             return {
                 'id': str(row['player_id']),
+                'name': row['player_name'],
                 'team': row['team_abbreviation'],
                 'team_name': row['team_name'],
                 'position': row['position']
@@ -277,6 +279,7 @@ def get_player_info(player_name):
             print(f"Found last name match: {row['player_name']}")
             return {
                 'id': str(row['player_id']),
+                'name': row['player_name'],
                 'team': row['team_abbreviation'],
                 'team_name': row['team_name'],
                 'position': row['position']
@@ -355,7 +358,7 @@ def get_player_position(player_name):
     print(f"Warning: Could not find position for {player_name}, returning UNK")
     return 'UNK'
 
-def calculate_usage_rate(player_name):
+def calculate_usage_rate(player_name, fallback=True):
     """
     Get usage rate for a player from the scraped NBA usage data
     Returns the season-long usage rate percentage
@@ -366,7 +369,7 @@ def calculate_usage_rate(player_name):
         
         if usage_df is None or usage_df.empty:
             print("No usage data available. Please run the usage scraper first.")
-            return 25.0  # Default fallback
+            return 25.0 if fallback else None  # Default fallback
         
         # Clean player name for matching (strip accents so é/č/ć etc. match ASCII)
         player_name_clean = _strip_accents(player_name).upper().strip()
@@ -398,11 +401,11 @@ def calculate_usage_rate(player_name):
             return float(usg_rate)
         
         print(f"Warning: Could not find usage rate for {player_name}. Using default 20.0%")
-        return 20.0  # League average fallback
+        return 20.0 if fallback else None  # League average fallback
         
     except Exception as e:
         print(f"Error calculating usage rate for {player_name}: {e}")
-        return 25.0  # Default fallback
+        return 25.0 if fallback else None  # Default fallback
 
 def load_latest_usage_data():
     """
@@ -633,6 +636,9 @@ def get_tonights_game_context(player_name):
     if not player_info:
         print(f"Player '{player_name}' not found.")
         return None
+    # Use the matched name from here on, so a partial query ("james") can't show one
+    # player's name over another's stats or let later lookups match someone else.
+    player_name = player_info.get('name') or player_name
     
     player_id = player_info['id']
     team_abbr = player_info['team']
@@ -840,6 +846,9 @@ def create_complete_prediction(player_name, target_stat):
     if not player_info:
         print(f"Player '{player_name}' not found.")
         return None
+    # Use the matched name from here on, so a partial query ("james") can't show one
+    # player's name over another's stats or let later lookups match someone else.
+    player_name = player_info.get('name') or player_name
 
     # Bail before any feature/model work if the player isn't playing today
     game_context = get_tonights_game_context(player_name)
@@ -853,7 +862,10 @@ def create_complete_prediction(player_name, target_stat):
         return None
     
     # 3. Get real usage rate
-    real_usage_rate = calculate_usage_rate(player_name)
+    real_usage_rate = calculate_usage_rate(player_name, fallback=False)
+    usage_known = real_usage_rate is not None
+    if not usage_known:
+        real_usage_rate = calculate_usage_rate(player_name)  # model still needs a number
     player_features['usage_rate'] = real_usage_rate
     
     print(f"Player features - Usage Rate: {real_usage_rate}%")
@@ -908,7 +920,8 @@ def create_complete_prediction(player_name, target_stat):
             'features': final_feature_dict,
             'game_context': game_context,
             'target_stat': target_stat,
-            'usage_rate': real_usage_rate
+            'usage_rate': real_usage_rate,
+            'usage_known': usage_known,
         }
         
     except Exception as e:

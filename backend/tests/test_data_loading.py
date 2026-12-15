@@ -232,3 +232,20 @@ class TestGetTeamSchedule:
     def test_missing_file_returns_none(self, mock_csv):
         result = get_team_schedule(1610612747)
         assert result is None
+
+
+class TestMatchedNameAndUsageFallback:
+    @patch('model.pd.read_csv')
+    def test_partial_match_returns_canonical_name(self, mock_read_csv, sample_player_info_df):
+        mock_read_csv.return_value = sample_player_info_df
+        assert get_player_info('curry')['name'] == 'Stephen Curry'
+
+    @patch('model.load_latest_usage_data')
+    def test_no_fallback_returns_none_when_missing(self, mock_load, sample_usage_df):
+        mock_load.return_value = sample_usage_df
+        assert calculate_usage_rate('Fake Player', fallback=False) is None
+        assert calculate_usage_rate('LeBron James', fallback=False) == 27.1
+
+    @patch('model.load_latest_usage_data', return_value=None)
+    def test_no_fallback_returns_none_without_data(self, _):
+        assert calculate_usage_rate('LeBron James', fallback=False) is None

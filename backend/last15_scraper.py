@@ -127,6 +127,15 @@ def load_fantasypros_last15(force_refresh=False, allow_scrape=True):
     return pd.DataFrame()
 
 
+def _num(v):
+    """float(v), with missing/blank/NaN as 0.0 (`float(nan or 0)` stays NaN because NaN is truthy)."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return f if f == f else 0.0
+
+
 def get_player_last15_features(player_name):
     """
     Look up a player's last-15 averages and return a feature dict
@@ -172,16 +181,16 @@ def get_player_last15_features(player_name):
     # 3PM, TO, GP, MIN, FTM, 2PM.  FGA and 3PA (attempts) are not provided;
     # use FTM and 3PM (makes) as the closest available proxies.
     return {
-        'pts_roll_avg':  float(row.get('PTS', 0) or 0),
-        'reb_roll_avg':  float(row.get('REB', 0) or 0),
-        'ast_roll_avg':  float(row.get('AST', 0) or 0),
-        'min_roll_avg':  float(row.get('MIN', 0) or 0),
-        'fga_roll_avg':  float(row.get('FGA', row.get('2PM', 0)) or 0),
-        'fg3a_roll_avg': float(row.get('3PA', row.get('3PM', 0)) or 0),
-        'fta_roll_avg':  float(row.get('FTA', row.get('FTM', 0)) or 0),
-        'stl_roll_avg':  float(row.get('STL', 0) or 0),
-        'blk_roll_avg':  float(row.get('BLK', 0) or 0),
-        'tov_roll_avg':  float(row.get('TO',  0) or 0),
+        'pts_roll_avg':  _num(row.get('PTS', 0)),
+        'reb_roll_avg':  _num(row.get('REB', 0)),
+        'ast_roll_avg':  _num(row.get('AST', 0)),
+        'min_roll_avg':  _num(row.get('MIN', 0)),
+        'fga_roll_avg':  _num(row.get('FGA', row.get('2PM', 0))),
+        'fg3a_roll_avg': _num(row.get('3PA', row.get('3PM', 0))),
+        'fta_roll_avg':  _num(row.get('FTA', row.get('FTM', 0))),
+        'stl_roll_avg':  _num(row.get('STL', 0)),
+        'blk_roll_avg':  _num(row.get('BLK', 0)),
+        'tov_roll_avg':  _num(row.get('TO',  0)),
     }
 
 

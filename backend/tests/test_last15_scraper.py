@@ -277,3 +277,14 @@ class TestGetPlayerLast15Features:
         mock_load.return_value = pd.DataFrame()
         result = get_player_last15_features('LeBron James')
         assert result == {}
+
+
+@patch('last15_scraper.load_fantasypros_last15')
+def test_features_turn_nan_and_blank_into_zero(mock_load):
+    """`float(nan or 0)` kept NaN (NaN is truthy); it reached the model and showed as 'nan' in the UI."""
+    mock_load.return_value = pd.DataFrame([{'Player': 'Nikola Jokić', 'PTS': 28.6, 'REB': float('nan'),
+                                            'AST': '', 'MIN': None, '2PM': 7.0, '3PM': 1.3, 'FTM': 3.5}])
+    f = get_player_last15_features('Nikola Jokic')
+    assert f['pts_roll_avg'] == 28.6
+    assert f['reb_roll_avg'] == 0.0 and f['ast_roll_avg'] == 0.0 and f['min_roll_avg'] == 0.0
+    assert all(v == v for v in f.values())  # no NaN anywhere

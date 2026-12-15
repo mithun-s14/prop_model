@@ -77,7 +77,28 @@ def test_render_escapes_html_and_tolerates_missing_fields():
     r = make_result(player='<script>x</script>', confidence=None, features={})
     out = app.render_ledger(r, 'Points')
     assert '<script>' not in out and '&lt;script&gt;' in out
-    assert 'Confidence' not in out and 'Last 5 avg' not in out
+    assert 'Confidence' not in out and 'Last 15' not in out
+    assert '0.0' not in out.split('Model inputs')[1]   # missing inputs show a dash, not a fake zero
+
+
+def test_render_labels_match_the_data_source():
+    out = app.render_ledger(make_result(), 'Points')
+    assert 'Last 15 days avg' in out and 'last 15 days' in out and 'Last 5' not in out
+    assert '2PM / 3PM' in out and 'FTM' in out and 'FGA' not in out
+
+
+def test_render_nan_and_unknown_usage_show_dash():
+    feats = {**make_result()['features'], 'fta_5g_avg': float('nan'), 'pts_5g_avg': None}
+    out = app.render_ledger(make_result(features=feats, usage_known=False), 'Points')
+    assert 'nan' not in out.lower().replace('nanc', '')
+    assert '<span>USG%</span><strong>—</strong>' in out
+    assert '<span>FTM</span><strong>—</strong>' in out
+    assert 'Last 15 days avg' not in out             # no baseline -> no vs-row
+
+
+def test_signed_never_shows_negative_zero():
+    assert app._signed(-0.04) == '0.0' and app._signed(0.04) == '0.0'
+    assert app._signed(-0.06) == '−0.1' and app._signed(1.25) == '+1.2'
 
 
 # --- predict generator -----------------------------------------------------
@@ -105,10 +126,21 @@ def test_none_result_and_exception_are_errors_and_escaped():
     with patch('app.create_complete_prediction', return_value=None):
         assert 'ld-err' in run('<b>Nobody</b>')[-1]
         assert '<b>' not in run('<b>Nobody</b>')[-1]
-    with patch('app.create_complete_prediction', side_effect=RuntimeError('boom')):
-        assert 'Error: boom' in run('X')[-1]
+    with patch('app.create_complete_prediction', side_effect=RuntimeError("HTTPSConnectionPool(host='stats.nba.com')")):
+        out = run('X')[-1]
+    assert 'ld-err' in out and 'HTTPSConnectionPool' not in out   # no raw exception shown to users
 
 
 def test_autocomplete_targets_player_input_and_folds_accents():
     assert '#player-input input' in app._autocomplete_head
     assert "normalize('NFD')" in app._autocomplete_head and '\\u0300' in app._autocomplete_head
+
+
+# --- break-ui fixtures (dev_ledger.py) -------------------------------------
+
+@pytest.mark.parametrize('state', ['demo', 'worst', 'partial', 'error', 'empty', 'loading'])
+def test_every_dev_fixture_state_renders(state):
+    import dev_ledger
+    out = dev_ledger.render_state(state)
+    assert isinstance(out, str) and out.strip()
+    assert 'Traceback' not in out

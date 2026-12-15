@@ -43,3 +43,12 @@ def test_api_returns_404_on_no_game():
         resp = api.app.test_client().post('/predict', json={'player_name': 'LeBron James', 'target_stat': 'Points'})
     assert resp.status_code == 404
     assert resp.get_json() == {'error': 'LeBron James does not have a game today.'}
+
+
+@patch('model.get_player_last15_features', return_value=None)
+@patch('model.get_tonights_game_context', return_value={'opponent': 'BOS', 'is_home': 1})
+@patch('model.get_player_info', return_value={'id': 'jamesle01', 'name': 'LeBron James', 'team': 'LAL'})
+def test_partial_query_uses_matched_name_for_later_lookups(_info, ctx, last15):
+    create_complete_prediction('james', 'Points')
+    ctx.assert_called_once_with('LeBron James')
+    last15.assert_called_once_with('LeBron James')

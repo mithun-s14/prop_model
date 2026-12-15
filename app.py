@@ -4,6 +4,8 @@ import sys
 import os
 import json
 import html
+import math
+import logging
 from datetime import date
 
 # Add backend to path so we can import from it
@@ -89,7 +91,7 @@ footer { display: none !important; }
 .ld-top { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0 14px; border-bottom: 1px solid var(--ld-soft); }
 .ld-brand { font-weight: 700; font-size: 14px; color: var(--ld-text); letter-spacing: -0.01em; }
 .ld-brand span { color: var(--ld-faint); font-weight: 500; }
-.ld-date { color: var(--ld-faint); font-size: 13px; }
+.ld-date { color: var(--ld-faint); font-size: 13px; white-space: nowrap; }
 
 /* Command bar: strip Gradio's block chrome so it reads as one row */
 #ld-bar { gap: 8px !important; align-items: stretch; background: none !important; border: 0 !important; padding: 0 !important; margin: 16px 0 !important; }
@@ -98,7 +100,7 @@ footer { display: none !important; }
     height: 40px !important; background: var(--ld-card) !important; border: 1px solid var(--ld-soft) !important;
     border-radius: 8px !important; color: var(--ld-text) !important; font-size: 14px !important; box-shadow: none !important;
 }
-#player-input textarea { padding: 10px 12px !important; resize: none !important; line-height: 18px !important; min-height: 40px !important; }
+#player-input textarea { padding: 10px 12px !important; resize: none !important; line-height: 18px !important; min-height: 40px !important; overflow-y: hidden !important; }
 #player-input textarea:focus { border-color: var(--ld-line) !important; background: var(--ld-raised) !important; }
 #stat-input { min-width: 128px !important; max-width: 140px !important; }
 #run-btn {
@@ -117,7 +119,7 @@ footer { display: none !important; }
 .ld-status { font-size: 13px; color: var(--ld-muted); display: flex; gap: 8px; align-items: center; }
 .ld-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ld-accent-text); animation: ld-blink 1s ease-in-out infinite; }
 @keyframes ld-blink { 50% { opacity: 0.3; } }
-.ld-err { font-size: 13px; color: var(--ld-danger); }
+.ld-err { font-size: 13px; color: var(--ld-danger); overflow-wrap: anywhere; }
 .ld-empty { color: var(--ld-faint); font-size: 14px; padding: 48px 16px; text-align: center; border: 1px dashed var(--ld-soft); border-radius: 12px; }
 .ld-empty strong { color: var(--ld-muted); font-weight: 500; }
 
@@ -143,21 +145,28 @@ footer { display: none !important; }
 #ld-out .ld-table th, #ld-out .ld-table td { border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
 .ld-table th { text-align: left; font-weight: 500; color: var(--ld-faint); padding: 6px 0; border: 0; border-bottom: 1px solid var(--ld-soft); background: none; }
 .ld-table td { padding: 7px 0; border: 0; border-bottom: 1px solid var(--ld-soft); background: none; color: var(--ld-text); }
-.ld-table td:not(:first-child), .ld-table th:not(:first-child) { text-align: right; }
+.ld-table td:not(:first-child), .ld-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.ld-short { display: none; }
 .ld-table tr:last-child td { border-bottom: 0; }
 .ld-feats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--ld-soft); border-radius: 8px; overflow: hidden; }
 .ld-feats div { background: var(--ld-card); padding: 10px 12px; }
 .ld-feats span { display: block; font-size: 11px; color: var(--ld-faint); }
-.ld-feats strong { font-size: 15px; font-weight: 600; }
+.ld-feats strong { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .ld-full { grid-column: 1 / -1; }
 .ld-disclaimer { text-align: center; color: var(--ld-faint); font-size: 12px; padding: 24px 0; }
 
 @media (max-width: 760px) {
     .ld-grid { grid-template-columns: 1fr; }
     .ld-feats { grid-template-columns: repeat(3, 1fr); }
+    .ld-long { display: none; }
+    .ld-short { display: inline; }
     #ld-bar { flex-wrap: wrap; }
     #ld-bar > #player-input { flex-basis: 100% !important; }
     #stat-input, #run-btn { max-width: none !important; }
+}
+@media (max-width: 400px) {
+    .ld-brand span { display: none; }
+    .ld-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
     .ld-grid { animation: none; }
@@ -181,8 +190,19 @@ def error_html(message):
     return f'<div class="ld-err">{html.escape(message)}</div>'
 
 
+def _num(v):
+    """float(v), or None when missing, non-numeric or NaN."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
 def _signed(v):
-    return f"{'+' if v >= 0 else '−'}{abs(v):.1f}"
+    if round(v, 1) == 0:
+        return "0.0"
+    return f"{'+' if v > 0 else '−'}{abs(v):.1f}"
 
 
 def render_ledger(result, target_stat):
@@ -196,19 +216,22 @@ def render_ledger(result, target_stat):
     pad = max((hi - lo) * 0.25, 0.5)
     a, b = lo - pad, hi + pad
     pos = lambda v: (v - a) / (b - a) * 100
-    l5 = f.get(L5_KEY.get(target_stat, ''), None)
+    l5 = _num(f.get(L5_KEY.get(target_stat, '')))
     home = bool(ctx.get('is_home'))
     opp = html.escape(str(ctx.get('opponent', 'N/A')))
-    g = lambda k: f"{float(f.get(k, 0)):.1f}"
+    def g(k, source=f):
+        v = _num(source.get(k))
+        return '—' if v is None else f"{v:.1f}"
     feats = [
         ('PTS', g('pts_5g_avg')), ('REB', g('reb_5g_avg')), ('AST', g('ast_5g_avg')), ('MIN', g('mins_5g_avg')),
-        ('FGA / 3PA', f"{g('fga_5g_avg')} / {g('fg3a_5g_avg')}"), ('USG%', f"{float(result.get('usage_rate', f.get('usage_rate', 0))):.1f}"),
-        ('FTA', g('fta_5g_avg')), ('Opp PTS allowed', g('opp_pts_allowed')), ('Opp REB allowed', g('opp_reb_allowed')),
+        ('2PM / 3PM', f"{g('fga_5g_avg')} / {g('fg3a_5g_avg')}"),
+        ('USG%', g('usage_rate', result if 'usage_rate' in result else f) if result.get('usage_known', True) else '—'),
+        ('FTM', g('fta_5g_avg')), ('Opp PTS allowed', g('opp_pts_allowed')), ('Opp REB allowed', g('opp_reb_allowed')),
         ('Opp AST allowed', g('opp_ast_allowed')), ('Venue', 'Home' if home else 'Away'), ('Opponent', opp),
     ]
     l5_rows = '' if l5 is None else (
-        f'<div class="ld-kv"><span>Last 5 avg</span><span>{float(l5):.1f}</span></div>'
-        f'<div class="ld-kv"><span>vs L5</span><span class="{"up" if pred >= l5 else "down"}">{_signed(pred - l5)}</span></div>'
+        f'<div class="ld-kv"><span>Last 15 days avg</span><span>{float(l5):.1f}</span></div>'
+        f'<div class="ld-kv"><span>vs last 15</span><span class="{"up" if pred >= l5 else "down"}">{_signed(pred - l5)}</span></div>'
     )
     conf = result.get('confidence')
     conf_row = '' if conf is None else f'<div class="ld-kv"><span>Confidence</span><span>{round(float(conf))}%</span></div>'
@@ -231,12 +254,12 @@ def render_ledger(result, target_stat):
       <em style="left:{pos(lo):.1f}%">{lo:.1f}</em><em style="left:{pos(hi):.1f}%">{hi:.1f}</em>
     </div>
     <table class="ld-table">
-      <thead><tr><th>Model</th><th>Prediction</th><th>vs ensemble</th></tr></thead>
+      <thead><tr><th>Model</th><th>Prediction</th><th><span class="ld-long">vs ensemble</span><span class="ld-short" title="vs ensemble">Δ</span></th></tr></thead>
       <tbody>{''.join(f'<tr><td>{MODEL_LABELS.get(m, html.escape(m))}</td><td>{v:.1f}</td><td>{_signed(v - pred)}</td></tr>' for m, v in models)}</tbody>
     </table>
   </section>
   <section class="ld-panel ld-full">
-    <p class="ld-label">Model inputs · last 5 games</p>
+    <p class="ld-label">Model inputs · last 15 days</p>
     <div class="ld-feats">{''.join(f'<div><span>{k}</span><strong>{v}</strong></div>' for k, v in feats)}</div>
   </section>
 </div>"""
@@ -254,8 +277,9 @@ def predict_player_stats(player_name, target_stat):
     except NoGameError:
         yield error_html(f'{name} has no game today.')
         return
-    except Exception as e:
-        yield error_html(f'Error: {e}')
+    except Exception:
+        logging.exception('Prediction failed for %r (%s)', name, target_stat)
+        yield error_html('Something went wrong while running the models. Try again in a minute.')
         return
     if result is None:
         yield error_html(f'Prediction failed for {name}. Player not found or not enough data.')
