@@ -45,12 +45,12 @@ STATES = {
     # Every realistic failure at once:
     # - player is the raw typed text (create_complete_prediction echoes the input), lowercase + partial
     # - opponent is the 'UNK' fallback from get_tonights_game_context
-    # - a linear model extrapolating below zero for a low-assist big; one tree model far out
-    # - NaN from last15 `float(x or 0)` (NaN is truthy), usage at the 25.0 silent fallback
+    # - a linear model clamped at 0 (ensemble_prediction floors at zero); one tree model far out
+    # - NaN in an input, usage at the 25.0 silent fallback
     # - numbers past 3 digits on the left (minutes 0 for a DNP-heavy stretch)
     'worst': ('Assists', result(
         'yanic konan niederhäuser (assists tonight?)',
-        [-0.4, 0.3, 2.9, 1.1, 1.0, 0.8],
+        [0.0, 0.3, 2.9, 1.1, 1.0, 0.8],
         {**FEATS, 'pts_5g_avg': 3.1, 'reb_5g_avg': 2.4, 'ast_5g_avg': 0.0, 'mins_5g_avg': 0.0,
          'fga_5g_avg': 0.4, 'fg3a_5g_avg': 0.0, 'fta_5g_avg': float('nan'), 'usage_rate': 25.0,
          'opp_pts_allowed': 118.7, 'opp_reb_allowed': 44.9, 'opp_ast_allowed': 29.3},

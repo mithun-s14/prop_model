@@ -144,3 +144,16 @@ def test_every_dev_fixture_state_renders(state):
     out = dev_ledger.render_state(state)
     assert isinstance(out, str) and out.strip()
     assert 'Traceback' not in out
+
+
+def test_unknown_opponent_reads_as_text_not_abbreviation():
+    out = app.render_ledger(make_result(game_context={'opponent': 'UNK', 'is_home': 1}), 'Points')
+    assert 'Opponent unknown · Home' in out and 'UNK' not in out
+    assert '<span>Opponent</span><strong>—</strong>' in out
+
+
+def test_model_count_always_shown_and_confidence_needs_two_models():
+    six = app.render_ledger(make_result(), 'Points')
+    assert '<span>6 of 6</span>' in six and '<span>86%</span>' in six
+    one = app.render_ledger(make_result(individual_predictions={'xgboost': 7.3}, prediction=7.3, confidence=99.0), 'Points')
+    assert '<span>1 of 6</span>' in one and '99%' not in one

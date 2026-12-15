@@ -198,7 +198,8 @@ class NBAProjectionModel:
                 else:
                     pred = model.predict(prediction_features)
                 
-                predictions.append(pred[0])
+                # Points/rebounds/assists can't go below zero; linear models extrapolate there for low-usage players
+                predictions.append(max(0.0, float(pred[0])))
                 model_names.append(name)
                 
             except Exception as e:

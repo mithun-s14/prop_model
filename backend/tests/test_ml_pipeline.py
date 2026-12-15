@@ -260,3 +260,17 @@ class TestEdgeCases:
 
         # Predictions should differ (home boost exists in the synthetic data generation)
         assert pred_home != pred_away
+
+
+def test_ensemble_clamps_negative_model_predictions_to_zero():
+    """A stat can't be negative: a model extrapolating below 0 counts as 0 in the ensemble."""
+    class Stub:
+        def __init__(self, v): self.v = v
+        def predict(self, X): return np.array([self.v])
+
+    m = NBAProjectionModel()
+    m.model_scores = {}  # normally set by training
+    X = pd.DataFrame([{'a': 1.0}])
+    ens, conf, preds = m.ensemble_prediction(X, {'xgboost': Stub(-0.6), 'random_forest': Stub(1.2)}, ['a'], 'Assists')
+    assert preds == {'xgboost': 0.0, 'random_forest': 1.2}
+    assert abs(ens - 0.6) < 1e-9 and 60 <= conf <= 99

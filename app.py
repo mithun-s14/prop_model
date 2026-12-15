@@ -218,7 +218,8 @@ def render_ledger(result, target_stat):
     pos = lambda v: (v - a) / (b - a) * 100
     l5 = _num(f.get(L5_KEY.get(target_stat, '')))
     home = bool(ctx.get('is_home'))
-    opp = html.escape(str(ctx.get('opponent', 'N/A')))
+    raw_opp = str(ctx.get('opponent') or 'UNK')
+    opp = None if raw_opp.upper() in ('UNK', 'N/A') else html.escape(raw_opp)
     def g(k, source=f):
         v = _num(source.get(k))
         return '—' if v is None else f"{v:.1f}"
@@ -227,20 +228,24 @@ def render_ledger(result, target_stat):
         ('2PM / 3PM', f"{g('fga_5g_avg')} / {g('fg3a_5g_avg')}"),
         ('USG%', g('usage_rate', result if 'usage_rate' in result else f) if result.get('usage_known', True) else '—'),
         ('FTM', g('fta_5g_avg')), ('Opp PTS allowed', g('opp_pts_allowed')), ('Opp REB allowed', g('opp_reb_allowed')),
-        ('Opp AST allowed', g('opp_ast_allowed')), ('Venue', 'Home' if home else 'Away'), ('Opponent', opp),
+        ('Opp AST allowed', g('opp_ast_allowed')), ('Venue', 'Home' if home else 'Away'), ('Opponent', opp or '—'),
     ]
     l5_rows = '' if l5 is None else (
         f'<div class="ld-kv"><span>Last 15 days avg</span><span>{float(l5):.1f}</span></div>'
         f'<div class="ld-kv"><span>vs last 15</span><span class="{"up" if pred >= l5 else "down"}">{_signed(pred - l5)}</span></div>'
     )
-    conf = result.get('confidence')
-    conf_row = '' if conf is None else f'<div class="ld-kv"><span>Confidence</span><span>{round(float(conf))}%</span></div>'
+    # Confidence is partly model agreement, so with one model it reads a meaningless 99%: show the count instead.
+    conf = _num(result.get('confidence'))
+    conf_row = f'<div class="ld-kv"><span>Models</span><span>{len(models)} of {len(MODEL_LABELS)}</span></div>'
+    if conf is not None:
+        conf_row += f'<div class="ld-kv"><span>Confidence</span><span>{round(conf)}%</span></div>' if len(models) >= 2 \
+            else '<div class="ld-kv"><span>Confidence</span><span title="Needs at least 2 models">—</span></div>'
     return f"""
 <div class="ld-grid">
   <section class="ld-panel">
     <p class="ld-label">Ensemble · {STAT_SHORT.get(target_stat, html.escape(target_stat))}</p>
     <div class="ld-name">{html.escape(str(result['player']))}</div>
-    <div class="ld-match">{'vs' if home else '@'} {opp} · {'Home' if home else 'Away'}</div>
+    <div class="ld-match">{f"{'vs' if home else '@'} {opp}" if opp else 'Opponent unknown'} · {'Home' if home else 'Away'}</div>
     <div class="ld-num">{pred:.1f}<small>{html.escape(target_stat.lower())}</small></div>
     {l5_rows}
     <div class="ld-kv"><span>Model range</span><span>{lo:.1f} – {hi:.1f}</span></div>
