@@ -6,7 +6,8 @@ import json
 import html
 import math
 import logging
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 # Add backend to path so we can import from it
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'backend'))
@@ -270,6 +271,21 @@ def render_ledger(result, target_stat):
 </div>"""
 
 
+METADATA_PATH = os.path.join(os.path.dirname(__file__), 'backend', 'data', 'cache_metadata.json')
+
+
+def data_freshness_text(path=METADATA_PATH):
+    """When data is scraped. No clock time is promised: GitHub starts the 08:00 UTC cron hours late."""
+    text = 'Data refreshes about once a day; the exact time varies.'
+    try:
+        with open(path) as f:
+            # The scraper writes a naive timestamp from a UTC GitHub runner.
+            updated = datetime.fromisoformat(json.load(f)['last_updated']).replace(tzinfo=timezone.utc)
+    except (OSError, ValueError, KeyError, TypeError):
+        return text
+    return f"{text} Last updated {updated.astimezone(ZoneInfo('America/New_York')).strftime('%b %-d, %-I:%M %p')} ET."
+
+
 def predict_player_stats(player_name, target_stat):
     """Generator: yields a loading line, then the result (or an error line)."""
     name = (player_name or '').strip()
@@ -326,7 +342,9 @@ with gr.Blocks(title="NBA Predictive Analytics", css=custom_css, theme=gr.themes
         show_progress="hidden",
     )
 
-    gr.HTML('<div class="ld-disclaimer">Predictions are for informational purposes only and not guaranteed.</div>')
+    # Read once at startup: every scrape commit triggers a redeploy.
+    gr.HTML(f'<div class="ld-disclaimer">{data_freshness_text()}<br>'
+            'Predictions are for informational purposes only and not guaranteed.</div>')
 
 
 if __name__ == "__main__":

@@ -157,3 +157,31 @@ def test_model_count_always_shown_and_confidence_needs_two_models():
     assert '<span>6 of 6</span>' in six and '<span>86%</span>' in six
     one = app.render_ledger(make_result(individual_predictions={'xgboost': 7.3}, prediction=7.3, confidence=99.0), 'Points')
     assert '<span>1 of 6</span>' in one and '99%' not in one
+
+
+# --- data freshness disclaimer -------------------------------------------
+
+@pytest.mark.parametrize('stamp, shown', [
+    ('2026-12-15T04:34:28.080401', 'Last updated Dec 14, 11:34 PM ET.'),  # EST, previous day
+    ('2027-04-01T16:05:00', 'Last updated Apr 1, 12:05 PM ET.'),          # EDT
+])
+def test_freshness_shows_last_scrape_in_eastern_time(tmp_path, stamp, shown):
+    path = tmp_path / 'meta.json'
+    path.write_text(f'{{"last_updated": "{stamp}"}}')
+    text = app.data_freshness_text(path)
+    assert 'about once a day' in text and text.endswith(shown)
+
+
+@pytest.mark.parametrize('content', [None, 'not json', '{}', '{"last_updated": null}', '{"last_updated": "soon"}'])
+def test_freshness_without_usable_timestamp_keeps_schedule_only(tmp_path, content):
+    path = tmp_path / 'meta.json'
+    if content is not None:
+        path.write_text(content)
+    text = app.data_freshness_text(path)
+    assert 'about once a day' in text and 'Last updated' not in text
+
+
+def test_page_footer_includes_freshness_and_predictions_disclaimer():
+    footer = [b.value for b in app.demo.blocks.values() if 'ld-disclaimer' in str(getattr(b, 'value', ''))]
+    assert len(footer) == 1
+    assert app.data_freshness_text() in footer[0] and 'not guaranteed' in footer[0]
